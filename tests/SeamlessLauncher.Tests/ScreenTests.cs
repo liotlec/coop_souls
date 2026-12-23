@@ -65,10 +65,37 @@ public sealed class ScreenTests
         Shot("mods-ds3", 1264, 800);
         Shot("mods-ds3-petit", 1064, 660);
         Shot("mods-ds3-entier", 1264, 1150);
+        vm.ShowSession = true;
+        vm.Games[1].Set(Phase.Ready);
+        Shot("ds3-pret-modpack", 1264, 800);
         vm.Game = vm.Games[0];
+        vm.Games[0].Set(Phase.Ready);
+        Shot("er-pret", 1264, 800);
+        Shot("er-grand", 1920, 1000);
+        Shot("er-petit", 1064, 660);
+        vm.Game = vm.Games[2];
+        vm.Games[2].Set(Phase.Ready);
+        Shot("dsr-pret", 1264, 800);
+        vm.Game = vm.Games[0];
+        vm.ShowMods = true;
         Shot("mods-er-vide", 1264, 800);
         vm.Game = vm.Games[2];
         Shot("mods-dsr", 1264, 800);
+        vm.ShowRandomizer = true;
+        Shot("rando-dsr", 1264, 800);
+        vm.Game = vm.Games[1];
+        Shot("rando-ds3-vide", 1264, 800);
+        new Randomizer(box.Paths).Install(Games.DarkSouls3, box.Dir(Games.DarkSouls3), RandomizerTests.Zip(box, Games.DarkSouls3, "ds3.zip"));
+        vm.Settings.Game("ds3").Randomizer.Archive = new ModRef(new string('b', 32), "Randomizer", "ds3.zip", 361, "");
+        vm.Settings.Game("ds3").Randomizer.Enabled = true;
+        RandomizerTests.Mix(box, Games.DarkSouls3);
+        vm.Randomizer.OnGameSwitched();
+        vm.PollGames();
+        vm.Randomizer.CopyCode.Execute(null);
+        vm.Games[1].Set(Phase.Ready);
+        Shot("rando-ds3", 1264, 800);
+        Shot("rando-ds3-petit", 1064, 660);
+        vm.Game = vm.Games[2];
         vm.ShowSession = true;
         vm.Games[2].Set(Phase.Waiting);
         Shot("dsr-attente", 1264, 800);
@@ -77,6 +104,10 @@ public sealed class ScreenTests
         vm.Group.Password = "é";
         vm.Games[2].Refresh("Le jeu n'a pas démarré. Vérifie que Steam est ouvert et que ton antivirus ne bloque pas le mod.");
         Shot("dsr-erreur-groupes", 1064, 660);
+        var variant = new VariantWindow("Armures.zip", ["Version légère", "Version complète"]);
+        Palette.Apply(variant.Resources, Games.DarkSouls3);
+        content = (FrameworkElement)variant.Content;
+        Shot("variante", 496, 300);
         app.Shutdown();
 
         void Shot(string name, int w, int h)

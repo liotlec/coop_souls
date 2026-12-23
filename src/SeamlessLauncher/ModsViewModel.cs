@@ -99,8 +99,17 @@ public sealed class ModsViewModel : Observable
     }
 
     public string CodeText { get => _codeText; set { _codeText = value; Changed(); } }
-    public string Message { get => _message; private set { _message = value; Changed(); Changed(nameof(HasMessage)); } }
+    public string Message { get => _message; private set { _message = value; Changed(); Changed(nameof(HasMessage)); Changed(nameof(Summary)); } }
     public bool HasMessage => _message != "";
+    /// <summary>Le modpack en une phrase, pour l'onglet Session.</summary>
+    public string Summary => HasMessage ? Message : (Pack?.Mods.Count, Missing(Game).Count) switch
+    {
+        (null, _) => "Seamless Co-op se lance seul.",
+        (0, _) => "Ce modpack est vide. Ajoute des mods dans l'onglet Mods.",
+        (1, 0) => "1 mod prêt.",
+        (var n, 0) => $"{n} mods prêts.",
+        (var n, var missing) => $"{n} mod{(n > 1 ? "s" : "")}, dont {missing} à télécharger dans l'onglet Mods.",
+    };
     public string Conflict => _conflict;
     public bool HasConflict => _conflict != "";
     public bool IsBusy { get; private set; }

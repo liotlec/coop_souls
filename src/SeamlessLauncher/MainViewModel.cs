@@ -106,14 +106,14 @@ public sealed class GameViewModel(GameDef def, MainViewModel main) : Observable
         _ => "Jeu lancé",
     };
 
-    public string Line(string group, string? pack = null) => Error ?? Phase switch
+    public string Line(string group, string? pack = null, string random = "") => Error ?? Phase switch
     {
         Phase.NotFound => $"Je ne trouve pas {Name} dans ta bibliothèque Steam. Indique son dossier s'il est ailleurs.",
         Phase.NotInstalled => Latest is null ? "Jeu trouvé. Il manque le mod." : $"Jeu trouvé. Il manque le mod, version {Latest.Version}.",
         Phase.Update when InstalledVersion == "" => $"Le mod est déjà là, mais je ne connais pas sa version. Installe la {Latest!.Version} pour être à jour.",
         Phase.Update => $"La version {Latest!.Version} est sortie, tu as la {InstalledVersion}. Tout le groupe doit avoir la même.",
-        Phase.Ready when Latest is null => "Mod installé. Je n'ai pas pu vérifier les mises à jour." + ForGroup(group, pack) + Notice,
-        Phase.Ready => $"Mod à jour, version {InstalledVersion}." + ForGroup(group, pack) + Notice,
+        Phase.Ready when Latest is null => "Mod installé. Je n'ai pas pu vérifier les mises à jour." + ForGroup(group, pack) + random + Notice,
+        Phase.Ready => $"Mod à jour, version {InstalledVersion}." + ForGroup(group, pack) + random + Notice,
         Phase.Waiting => "Télécharge le zip sur la page Nexus. Je le repère dans Téléchargements.",
         Phase.Downloading => "Je télécharge le mod depuis le GitHub de son auteur.",
         Phase.Installing => def.UsesPassword ? "Installation du mod et écriture du mot de passe." : "Installation du mod.",
@@ -149,8 +149,9 @@ public sealed class MainViewModel : Observable
     private readonly Me3 _me3;
     private GameViewModel _game;
     private GroupViewModel _group;
-    private bool _showPassword, _showMods;
-    private string _copyLabel = "Copier pour mes amis";
+    private bool _showPassword;
+    private int _tab;
+    private string _copyLabel = "Copier";
 
     public TimeSpan PollEvery { get; init; } = TimeSpan.FromSeconds(1.5);
     public TimeSpan StartTimeout { get; init; } = TimeSpan.FromSeconds(90);
@@ -161,6 +162,7 @@ public sealed class MainViewModel : Observable
     public Func<string, bool> CopyText { get; set; } = _ => true;
 
     public ModsViewModel Mods { get; }
+    public RandomizerViewModel Randomizer { get; }
     public Settings Settings { get; }
     public IReadOnlyList<GameViewModel> Games { get; }
     public ObservableCollection<GroupViewModel> Groups { get; } = [];
@@ -200,6 +202,7 @@ public sealed class MainViewModel : Observable
         }
 
         Mods = new ModsViewModel(this, paths, host);
+        Randomizer = new RandomizerViewModel(this, paths, host);
         Main = new Command(() => _ = RunMainAsync(), () => !Game.IsBusy);
         PlayAnyway = new Command(() => _ = PlayAsync(Game), () => Game.Phase == Phase.Update);
         ChooseZip = new Command(() => _ = InstallChosenZipAsync(), () => Game.Phase == Phase.Waiting);
@@ -222,7 +225,7 @@ public sealed class MainViewModel : Observable
             AllChanged();
         }, () => Groups.Count > 1);
         Generate = new Command(() => { Group.Password = Secrets.Generate(); ShowPassword = true; });
-        Copy = new Command(() => CopyLabel = CopyText(Group.Password) ? "Copié" : "Copie impossible, réessaie",
+        Copy = new Command(() => CopyLabel = CopyText(Group.Password) ? "Copié" : "Réessaie",
             () => PasswordProblem is null);
         ToggleShow = new Command(() => ShowPassword = !ShowPassword);
     }
@@ -232,17 +235,21 @@ public sealed class MainViewModel : Observable
     public GameViewModel Game
     {
         get => _game;
-        set { if (value is null || value == _game) return; _game = value; Settings.SelectedGame = value.Def.Id; Save(); Mods.OnGameSwitched(); GameChanged(value); }
+        set { if (value is null || value == _game) return; _game = value; Settings.SelectedGame = value.Def.Id; Save(); Mods.OnGameSwitched(); Randomizer.OnGameSwitched(); GameChanged(value); }
     }
 
     public GroupViewModel Group
     {
         get => _group;
-        set { if (value is null || value == _group) return; _group = value; CopyLabel = "Copier pour mes amis"; Save(); AllChanged(); }
+        set { if (value is null || value == _group) return; _group = value; CopyLabel = "Copier"; Save(); AllChanged(); }
     }
 
-    public bool ShowMods { get => _showMods; set { _showMods = value; AllChanged(); } }
-    public bool ShowSession { get => !_showMods; set => ShowMods = !value; }
+    public bool ShowSession { get => _tab == 0; set => ShowTab(0, value); }
+    public bool ShowMods { get => _tab == 1; set => ShowTab(1, value); }
+    public bool ShowRandomizer { get => _tab == 2; set => ShowTab(2, value); }
+
+    // Un onglet qu'on quitte envoie « faux » : seul celui qu'on choisit compte.
+    private void ShowTab(int tab, bool on) { if (!on || _tab == tab) return; _tab = tab; AllChanged(); }
 
     public bool ShowPassword
     {
@@ -260,7 +267,7 @@ public sealed class MainViewModel : Observable
     public bool IsDs2 => Game.Def == Core.Games.DarkSouls2;
     public bool IsAc6 => Game.Def == Core.Games.ArmoredCore6;
     public bool UsesPassword => Game.Def.UsesPassword;
-    public string Line => Game.Line(Group.Label, Mods.Active(Game.Def) is null ? null : Mods.Selected?.Label);
+    public string Line => Game.Line(Group.Label, Mods.Active(Game.Def) is null ? null : Mods.Selected?.Label, Randomizer.Line);
     public string Action => Game.Action;
     public bool CanPlayAnyway => Game.Phase == Phase.Update;
     public bool CanRemoveGroup => Groups.Count > 1;
@@ -280,6 +287,7 @@ public sealed class MainViewModel : Observable
         if (g != _game) return;
         AllChanged();
         Mods?.OnGameState();
+        Randomizer?.OnGameState();
         CommandManager.InvalidateRequerySuggested();
     }
 
@@ -295,7 +303,7 @@ public sealed class MainViewModel : Observable
         g.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(GroupViewModel.Label)) return;
-            CopyLabel = "Copier pour mes amis";
+            CopyLabel = "Copier";
             Save();
             AllChanged();
         };
@@ -318,6 +326,7 @@ public sealed class MainViewModel : Observable
     public Task StartAsync()
     {
         Save();
+        foreach (var g in Games.Where(g => !_host.IsRunning(g.Def.ProcessName))) Randomizer.OnGameClosed(g.Def, g.Dir);
         return Task.WhenAll(Games.Select(async g =>
         {
             try { await CheckLatestAsync(g, TimeSpan.FromMinutes(30), default); }
@@ -427,10 +436,17 @@ public sealed class MainViewModel : Observable
             if (Mods.Missing(g.Def).Count is var missing and > 0)
                 throw new LauncherException($"Il manque {missing} mod{(missing > 1 ? "s" : "")} du modpack. Ouvre l'onglet Mods pour {(missing > 1 ? "les" : "le")} télécharger.");
             if (_host.IsRunning(g.Def.ProcessName)) { g.Set(Phase.Running); return; }
+            var random = Randomizer.Check(g.Def, g.Dir!);
             ModInstaller.WritePassword(g.Def, g.Dir!, Group.Password);
+            Randomizer.SetLoader(g.Def, g.Dir!, random);
             g.StartedUtc = DateTime.MaxValue; // le délai ne court qu'une fois le jeu demandé
             g.Set(Phase.Starting);
-            if (pack is not { Mods.Count: > 0 }) _host.Start(Path.Combine(g.Dir!, g.Def.LauncherExe), g.Dir!);
+            if (random && !g.Def.Randomizer!.InGame)
+            {
+                var (exe, args) = Randomizer.Launch(g.Def, g.Dir!);
+                _host.StartHidden(exe, args, Path.GetDirectoryName(exe)!);
+            }
+            else if (pack is not { Mods.Count: > 0 }) _host.Start(Path.Combine(g.Dir!, g.Def.LauncherExe), g.Dir!);
             else
             {
                 await _me3.EnsureAsync(_source, default);
@@ -450,10 +466,14 @@ public sealed class MainViewModel : Observable
             if (g.Phase is not (Phase.Starting or Phase.Running or Phase.Ready or Phase.Update)) continue;
             var running = _host.IsRunning(g.Def.ProcessName);
             if (running && g.Phase != Phase.Running) g.Set(Phase.Running);
-            else if (!running && g.Phase == Phase.Running) g.Refresh();
+            else if (!running && g.Phase == Phase.Running) { Randomizer.OnGameClosed(g.Def, g.Dir); g.Refresh(); }
             else if (!running && g.Phase == Phase.Starting && g.StartedUtc != DateTime.MaxValue && DateTime.UtcNow - g.StartedUtc > StartTimeout)
+            {
+                Randomizer.OnGameClosed(g.Def, g.Dir);
                 g.Refresh("Le jeu n'a pas démarré. Vérifie que Steam est ouvert et que ton antivirus ne bloque pas le mod.");
+            }
         }
+        Randomizer.Poll();
     }
 
     private static bool IsExpected(Exception e) =>

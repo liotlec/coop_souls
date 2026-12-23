@@ -6,13 +6,16 @@ public static class DownloadWatcher
     // Windows date les fichiers avec une horloge un peu en retard sur DateTime.UtcNow.
     private static readonly TimeSpan ClockMargin = TimeSpan.FromSeconds(2);
 
-    public static async Task<string> WaitAsync(string folder, GameDef game, DateTime sinceUtc, TimeSpan every, CancellationToken ct)
+    public static Task<string> WaitAsync(string folder, GameDef game, DateTime sinceUtc, TimeSpan every, CancellationToken ct) =>
+        WaitAsync(folder, zip => ModInstaller.IsModArchive(zip, game), sinceUtc, every, ct);
+
+    public static async Task<string> WaitAsync(string folder, Func<string, bool> match, DateTime sinceUtc, TimeSpan every, CancellationToken ct)
     {
         sinceUtc -= ClockMargin;
         while (true)
         {
             ct.ThrowIfCancellationRequested();
-            if (await Task.Run(() => Find(folder, game, sinceUtc), ct) is { } zip) return zip;
+            if (await Task.Run(() => Find(folder, match, sinceUtc), ct) is { } zip) return zip;
             await Task.Delay(every, ct);
         }
     }
@@ -56,7 +59,10 @@ public static class DownloadWatcher
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return []; }
     }
 
-    public static string? Find(string folder, GameDef game, DateTime sinceUtc)
+    public static string? Find(string folder, GameDef game, DateTime sinceUtc) =>
+        Find(folder, zip => ModInstaller.IsModArchive(zip, game), sinceUtc);
+
+    private static string? Find(string folder, Func<string, bool> match, DateTime sinceUtc)
     {
         if (!Directory.Exists(folder)) return null;
         try
@@ -64,7 +70,7 @@ public static class DownloadWatcher
             return new DirectoryInfo(folder).EnumerateFiles("*.zip")
                 .Where(f => f.LastWriteTimeUtc >= sinceUtc || f.CreationTimeUtc >= sinceUtc)
                 .OrderByDescending(f => f.LastWriteTimeUtc)
-                .FirstOrDefault(f => ModInstaller.IsModArchive(f.FullName, game))?.FullName;
+                .FirstOrDefault(f => match(f.FullName))?.FullName;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return null; }
     }

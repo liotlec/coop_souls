@@ -25,10 +25,10 @@ public sealed class Modpack
 /// Transforme un modpack en code à coller dans une discussion, et inversement.
 /// Le code ne contient que la liste : ni fichiers, ni mot de passe, ni adresse internet libre.
 /// </summary>
-public static partial class PackCode
+public static class PackCode
 {
     private const string Prefix = "SEAMLESS1-";
-    private const int MaxMods = 200, MaxText = 200, MaxSize = 256 * 1024;
+    private const int MaxMods = 200, MaxText = 200;
 
     public static string Encode(GameDef game, Modpack pack)
     {
@@ -47,45 +47,15 @@ public static partial class PackCode
                 w.Write(m.Root);
             }
         }
-        using var packed = new MemoryStream();
-        using (var z = new BrotliStream(packed, CompressionLevel.SmallestSize, true)) z.Write(raw.ToArray());
-        var body = packed.ToArray();
-        return Prefix + Convert.ToBase64String([.. Check(body), .. body]).TrimEnd('=').Replace('+', '-').Replace('/', '_');
+        return ShareText.Seal(Prefix, raw.ToArray());
     }
 
     public static (GameDef Game, Modpack Pack) Decode(string text)
     {
-        // Le code peut être entouré de texte, ou coupé par des retours à la ligne.
-        foreach (var candidate in new[] { text, Spaces().Replace(text, "") })
-        {
-            var m = Code().Match(candidate);
-            if (m.Success && m.Length < MaxSize && Unwrap(m.Groups[1].Value) is { } body) return Read(body);
-        }
-        throw new LauncherException(text.Contains(Prefix, StringComparison.Ordinal)
-            ? "Ce code est incomplet ou abîmé. Demande à ton ami de le copier de nouveau."
-            : "Ce n'est pas un code de modpack. Il commence par " + Prefix);
-    }
-
-    private static byte[]? Unwrap(string code)
-    {
+        var raw = ShareText.Open(Prefix, text, "un code de modpack");
         try
         {
-            var bytes = Convert.FromBase64String(code.Replace('-', '+').Replace('_', '/') + new string('=', (4 - code.Length % 4) % 4));
-            return bytes.Length > 4 && Check(bytes[4..]).AsSpan().SequenceEqual(bytes.AsSpan(0, 4)) ? bytes[4..] : null;
-        }
-        catch (FormatException) { return null; }
-    }
-
-    private static (GameDef, Modpack) Read(byte[] body)
-    {
-        try
-        {
-            using var z = new BrotliStream(new MemoryStream(body), CompressionMode.Decompress);
-            var raw = new byte[MaxSize];
-            var size = z.ReadAtLeast(raw, MaxSize, false);
-            if (size == MaxSize) throw new InvalidDataException();
-            using var r = new BinaryReader(new MemoryStream(raw, 0, size), Encoding.UTF8);
-
+            using var r = new BinaryReader(new MemoryStream(raw), Encoding.UTF8);
             var id = r.ReadString();
             var game = Games.All.FirstOrDefault(g => g.Id == id && g.SupportsMods)
                 ?? throw new LauncherException("Ce modpack est pour un jeu que cette version du launcher ne gère pas.");
@@ -116,10 +86,57 @@ public static partial class PackCode
     }
 
     private static string Clip(string s) => s.Length <= MaxText ? s : s[..MaxText];
-    private static byte[] Check(byte[] body) => SHA256.HashData(body)[..4];
+}
 
-    [GeneratedRegex(Prefix + "([A-Za-z0-9_-]+)")] private static partial Regex Code();
-    [GeneratedRegex(@"\s+")] private static partial Regex Spaces();
+/// <summary>Compresse des données en un texte facile à coller, avec une somme de contrôle contre les copies incomplètes.</summary>
+public static class ShareText
+{
+    private const int MaxSize = 256 * 1024;
+
+    public static string Seal(string prefix, byte[] raw)
+    {
+        using var packed = new MemoryStream();
+        using (var z = new BrotliStream(packed, CompressionLevel.SmallestSize, true)) z.Write(raw);
+        var body = packed.ToArray();
+        return prefix + Convert.ToBase64String([.. Check(body), .. body]).TrimEnd('=').Replace('+', '-').Replace('/', '_');
+    }
+
+    public static byte[] Open(string prefix, string text, string what)
+    {
+        // Le code peut être entouré de texte, ou coupé par des retours à la ligne.
+        foreach (var candidate in new[] { text, Regex.Replace(text, @"\s+", "") })
+        {
+            var m = Regex.Match(candidate, prefix + "([A-Za-z0-9_-]+)");
+            if (m.Success && m.Length < MaxSize && Unwrap(m.Groups[1].Value) is { } body) return Unpack(body);
+        }
+        throw new LauncherException(text.Contains(prefix, StringComparison.Ordinal)
+            ? "Ce code est incomplet ou abîmé. Demande à ton ami de le copier de nouveau."
+            : $"Ce n'est pas {what}. Il commence par {prefix}");
+    }
+
+    private static byte[]? Unwrap(string code)
+    {
+        try
+        {
+            var bytes = Convert.FromBase64String(code.Replace('-', '+').Replace('_', '/') + new string('=', (4 - code.Length % 4) % 4));
+            return bytes.Length > 4 && Check(bytes[4..]).AsSpan().SequenceEqual(bytes.AsSpan(0, 4)) ? bytes[4..] : null;
+        }
+        catch (FormatException) { return null; }
+    }
+
+    private static byte[] Unpack(byte[] body)
+    {
+        try
+        {
+            using var z = new BrotliStream(new MemoryStream(body), CompressionMode.Decompress);
+            var raw = new byte[MaxSize];
+            var size = z.ReadAtLeast(raw, MaxSize, false);
+            return size < MaxSize ? raw[..size] : throw new InvalidDataException();
+        }
+        catch (Exception e) when (e is IOException or InvalidDataException or InvalidOperationException) { throw new LauncherException("Ce code est illisible.", e); }
+    }
+
+    private static byte[] Check(byte[] body) => SHA256.HashData(body)[..4];
 }
 
 public static partial class NexusLinks

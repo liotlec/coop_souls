@@ -21,6 +21,7 @@ public sealed class GameState
     public List<Modpack> Packs { get; set; } = [];
     /// <summary>-1 : jouer sans mods.</summary>
     public int SelectedPack { get; set; } = -1;
+    public RandomizerState Randomizer { get; set; } = new();
 }
 
 public sealed class Settings

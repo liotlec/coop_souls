@@ -6,12 +6,14 @@ using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Threading;
 using Microsoft.Win32;
+using SeamlessLauncher.Core;
 
 namespace SeamlessLauncher;
 
 public partial class MainWindow : Window
 {
     private readonly MainViewModel _vm;
+    private GameDef? _shown;
     private readonly DispatcherTimer _poll = new() { Interval = TimeSpan.FromSeconds(3) };
 
     public MainWindow(MainViewModel vm)
@@ -37,7 +39,13 @@ public partial class MainWindow : Window
         vm.Mods.PickVariant = (file, roots) =>
         {
             var d = new VariantWindow(file, roots) { Owner = this };
+            Palette.Apply(d.Resources, vm.Game.Def);
             return d.ShowDialog() == true ? d.Choice : null;
+        };
+        vm.Randomizer.PickZip = g =>
+        {
+            var d = new OpenFileDialog { Title = $"Zip du randomizer de {g.Name}", Filter = "Archive zip|*.zip" };
+            return d.ShowDialog(this) == true ? d.FileName : null;
         };
         vm.Confirm = q => MessageBox.Show(this, q, "Seamless Launcher", MessageBoxButton.YesNo) == MessageBoxResult.Yes;
         vm.CopyText = t =>
@@ -46,6 +54,8 @@ public partial class MainWindow : Window
             catch (ExternalException) { return false; }
         };
 
+        ShowGame();
+        vm.PropertyChanged += (_, _) => { if (vm.Game.Def != _shown) ShowGame(); };
         vm.PropertyChanged += SyncPassword;
         SyncPassword(null, new(""));
         _poll.Tick += (_, _) => vm.PollGames();
@@ -58,11 +68,18 @@ public partial class MainWindow : Window
         };
     }
 
+    /// <summary>Met la fenêtre aux couleurs du jeu choisi.</summary>
+    private void ShowGame()
+    {
+        _shown = _vm.Game.Def;
+        Palette.Apply(Resources, _shown);
+        Art.Fill = Palette.Art(_shown);
+    }
+
     // L'illustration prend la place libre ; dans une petite fenêtre, la page défile.
     private void OnPageSizeChanged(object sender, SizeChangedEventArgs e)
     {
-        Hero.Height = Math.Clamp(Page.ActualHeight - Details.ActualHeight - Details.Margin.Top - Details.Margin.Bottom, 350, 460);
-        Art.Width = Math.Min(Hero.Height * 1.55, Page.ActualWidth * 0.62);
+        Hero.Height = Math.Clamp(Page.ActualHeight - Band.ActualHeight - Band.Margin.Top - Details.ActualHeight - Details.Margin.Top - Details.Margin.Bottom - 2, 240, 620);
     }
 
     private void OnLinkKeyDown(object sender, KeyEventArgs e)

@@ -27,6 +27,22 @@ Les mods sont chargés par [me3](https://github.com/garyttierney/me3), télécha
 
 Un mod peut contenir un programme (DLL) : n'accepte que les codes de personnes en qui tu as confiance.
 
+## Randomizer
+
+L'onglet **Randomizer** mélange les objets et les ennemis, avec le même résultat pour tout le groupe :
+
+1. **Télécharger le randomizer** ouvre sa page Nexus ; le launcher repère le zip et l'installe.
+2. **Ouvrir le randomizer** : choisis tes options et clique sur *Randomize*. Le launcher voit le mélange dès qu'il est fait.
+3. **Copier le code** donne à tes amis la version exacte, la graine et les options. Ils le collent, puis refont le mélange de leur côté. Le launcher refuse de lancer un mélange différent.
+
+| Jeu | Randomizer | Chargement |
+|---|---|---|
+| Elden Ring | [Item and Enemy Randomizer](https://www.nexusmods.com/eldenring/mods/428) | Mod Engine fourni avec lui |
+| Dark Souls III | [Static Item and Enemy Randomizer](https://www.nexusmods.com/darksouls3/mods/361) | Mod Engine fourni avec lui, sans son correctif anti-plantage (incompatible avec Seamless Co-op) |
+| Dark Souls II | [Dark Souls II Randomizer](https://www.nexusmods.com/darksouls2/mods/1317) | Depuis le dossier du jeu ; `dinput8.dll` n'y reste que pendant la partie |
+
+Dark Souls Remastered et Armored Core VI n'ont pas de randomizer annoncé compatible avec Seamless Co-op. Les randomizers d'Elden Ring et de Dark Souls III demandent le runtime .NET de Microsoft (.NET 6 Desktop Runtime pour Dark Souls III) ; Windows le propose s'il manque.
+
 ## Où sont les fichiers
 
 Dans `%LOCALAPPDATA%\SeamlessLauncher` :
@@ -34,6 +50,7 @@ Dans `%LOCALAPPDATA%\SeamlessLauncher` :
 - `reglages.json` : groupes et réglages. Les mots de passe y sont chiffrés par Windows pour ton compte.
 - `Sauvegardes` : tes parties, copiées avant chaque installation (les 10 dernières par jeu).
 - `Mods`, `Profils`, `me3` : les mods de tes modpacks et leur chargeur.
+- `Randomizer` : les randomizers installés, et la version précédente dans `….ancien`.
 - `Anciens mods` : les 2 dernières versions remplacées de chaque mod.
 
 Le mod lit son mot de passe en clair dans son propre `.ini`. N'utilise pas un mot de passe personnel.
@@ -46,7 +63,8 @@ SDK .NET 10 requis.
 - Publier une version : mettre à jour `NOTES.md` et la version dans le `.csproj`, puis envoyer un tag `v…`. GitHub génère l'exe et le publie.
 - Tester : `dotnet test tests\SeamlessLauncher.Tests`
 - Essayer sans toucher aux vrais jeux : `SeamlessLauncher.exe --bac-a-sable C:\un\dossier`
-- Ajouter un jeu : une entrée dans `src\SeamlessLauncher\Core\Games.cs`, et son illustration dans `MainWindow.xaml`.
+- Ajouter un jeu : une entrée dans `src\SeamlessLauncher\Core\Games.cs`, son randomizer éventuel au même endroit, son métal dans `Palette.cs`, son médaillon et sa place dans la liste dans `Theme.xaml`, et son motif dans `illustrations/dessiner.py`.
+- Redessiner les illustrations : `python illustrations/dessiner.py` (écrit `src/SeamlessLauncher/Art`).
 
 ## Composants tiers
 

@@ -57,5 +57,6 @@ public sealed class Me3(AppPaths paths)
         return file;
     }
 
-    private static string Quote(string s) => "\"" + s.Replace("\\", "\\\\").Replace("\"", "\\\"") + "\"";
+    /// <summary>Texte entre guillemets, au format TOML.</summary>
+    public static string Quote(string s) => "\"" + s.Replace("\\", "\\\\").Replace("\"", "\\\"") + "\"";
 }
