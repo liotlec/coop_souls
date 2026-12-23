@@ -24,6 +24,8 @@ public sealed record GameDef(
     public string? Me3Id { get; init; }
     public string NexusSlug { get; init; } = "";
     public bool SupportsMods => Me3Id is not null;
+    /// <summary>Pages Nexus absentes du catalogue : Seamless Co-op et le randomizer ont leur propre bouton, les chargeurs de mods sont incompatibles.</summary>
+    public int[] HiddenMods { get; init; } = [];
 
     /// <summary>Null : aucun randomizer n'est annoncé compatible avec Seamless Co-op ; <see cref="NoRandomizer"/> dit pourquoi.</summary>
     public RandomizerDef? Randomizer { get; init; }
@@ -43,6 +45,7 @@ public static class Games
     {
         Me3Id = "eldenring",
         NexusSlug = "eldenring",
+        HiddenMods = [510, 428, 117, 90],
         Randomizer = new(["EldenRingRandomizer.exe", "EldenRingRandomizer.Avalonia.exe"], 428, "er", "config_eldenringrandomizer.toml",
             "Laisse « Enemy Onslaught » désactivé : son auteur prévient qu'il pose problème en co-op."),
     };
@@ -54,6 +57,7 @@ public static class Games
     {
         Me3Id = "darksouls3",
         NexusSlug = "darksouls3",
+        HiddenMods = [1895, 361, 332],
         Randomizer = new(["DS3Randomizer.exe"], 361, "ds3", "config_ds3randomizer.toml",
             "Le correctif anti-plantage du randomizer reste coupé : son auteur le dit incompatible avec la co-op.")
             { SkippedDll = "RandomizerCrashFix.dll" },
@@ -86,6 +90,7 @@ public static class Games
         ModFolder = "AC6Coop",
         Me3Id = "armoredcore6",
         NexusSlug = "armoredcore6firesofrubicon",
+        HiddenMods = [3],
         UsesPassword = false,
         NoRandomizer = "Pas de randomizer pour Armored Core VI : je n'en ai trouvé aucun sur Nexus.",
         KnownHashes = new Dictionary<string, string>

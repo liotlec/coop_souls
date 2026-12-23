@@ -27,6 +27,16 @@ Les mods sont chargés par [me3](https://github.com/garyttierney/me3), télécha
 
 Un mod peut contenir un programme (DLL) : n'accepte que les codes de personnes en qui tu as confiance.
 
+## Catalogue
+
+L'onglet **Catalogue** cherche des mods sur Nexus Mods (Elden Ring, Dark Souls III et Armored Core VI) :
+
+1. Cherche un nom, ou affiche les mods les plus téléchargés.
+2. **Ajouter** ouvre la page du mod sur Nexus. Télécharge le fichier là-bas.
+3. Le launcher repère le fichier dans Téléchargements et l'ajoute au modpack utilisé.
+
+Le launcher ne télécharge aucun mod lui-même et ne demande ni compte ni clé. Il utilise l'[API publique de Nexus Mods](https://graphql.nexusmods.com/), seulement quand tu fais une recherche. Le contenu adulte est masqué. Un mod affiché n'est pas forcément compatible avec Seamless Co-op : lis sa page.
+
 ## Randomizer
 
 L'onglet **Randomizer** mélange les objets et les ennemis, avec le même résultat pour tout le groupe :
@@ -72,4 +82,4 @@ SDK .NET 10 requis.
 - [me3](https://github.com/garyttierney/me3) (Apache-2.0 / MIT), téléchargé depuis son dépôt officiel.
 - Police [Marcellus](https://fonts.google.com/specimen/Marcellus) (SIL OFL 1.1, voir `Assets`).
 
-Projet non officiel, sans lien avec FromSoftware, Bandai Namco ni les auteurs de Seamless Co-op.
+Projet non officiel, sans lien avec FromSoftware, Bandai Namco Nexus Mods ni les auteurs de Seamless Co-op.

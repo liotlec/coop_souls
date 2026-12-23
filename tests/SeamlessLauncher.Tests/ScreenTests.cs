@@ -23,7 +23,8 @@ public sealed class ScreenTests
         using var box = new Sandbox();
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         app.Resources = new ResourceDictionary { Source = new Uri("/SeamlessLauncher;component/Theme.xaml", UriKind.Relative) };
-        var vm = new MainViewModel(box.Paths, new FakeSource(box) { Version = "0.11" }, new FakeHost());
+        var nexus = new FakeNexus();
+        var vm = new MainViewModel(box.Paths, new FakeSource(box) { Version = "0.11" }, new FakeHost(), nexus);
         foreach (var g in vm.Games) g.Latest = new("0.11");
         var installer = new ModInstaller(box.Paths);
         installer.Install(Games.DarkSouls3, box.Dir(Games.DarkSouls3), box.Zip(Games.DarkSouls3), "x", false);
@@ -79,7 +80,22 @@ public sealed class ScreenTests
         vm.Game = vm.Games[0];
         vm.ShowMods = true;
         Shot("mods-er-vide", 1264, 800);
+        // Le catalogue : vide, rempli, puis en attente du fichier.
+        SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext());
+        vm.ShowCatalog = true;
+        Shot("catalogue-er-vide", 1264, 800);
+        nexus.Answer = (_, _) => Task.FromResult(new CatalogPage(23, 3, [FakeNexus.Mod(1) with { Name = "Un mod dont le nom est vraiment beaucoup trop long pour tenir sur une ligne", Summary = string.Concat(Enumerable.Repeat("Un résumé très long. ", 12)), Author = "Ifrit - actiontheory - a little bit of me" }, FakeNexus.Mod(2), FakeNexus.Mod(3)]));
+        vm.Catalog.Search.Execute(null);
+        Shot("catalogue-er", 1264, 800);
+        vm.Catalog.Rows[0].Add.Execute(null);
+        Shot("catalogue-er-attente", 1064, 660);
+        Assert.True(((UIElement)window.FindName("CancelCatalogButton")).IsEnabled);
+        vm.Mods.Cancel.Execute(null);
+        for (var i = 0; i < 100 && vm.Mods.IsWaiting; i++) { Thread.Sleep(10); Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle); }
+        Assert.False(vm.Mods.IsWaiting);
         vm.Game = vm.Games[2];
+        Shot("catalogue-dsr", 1264, 800);
+        vm.ShowMods = true;
         Shot("mods-dsr", 1264, 800);
         vm.ShowRandomizer = true;
         Shot("rando-dsr", 1264, 800);

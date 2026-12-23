@@ -163,6 +163,7 @@ public sealed class MainViewModel : Observable
 
     public ModsViewModel Mods { get; }
     public RandomizerViewModel Randomizer { get; }
+    public CatalogViewModel Catalog { get; }
     public Settings Settings { get; }
     public IReadOnlyList<GameViewModel> Games { get; }
     public ObservableCollection<GroupViewModel> Groups { get; } = [];
@@ -177,7 +178,7 @@ public sealed class MainViewModel : Observable
     public ICommand Copy { get; }
     public ICommand ToggleShow { get; }
 
-    public MainViewModel(AppPaths paths, IModSource source, IGameHost host)
+    public MainViewModel(AppPaths paths, IModSource source, IGameHost host, INexusCatalog? nexus = null)
     {
         (_paths, _source, _host) = (paths, source, host);
         _store = new SettingsStore(paths.Data);
@@ -203,6 +204,7 @@ public sealed class MainViewModel : Observable
 
         Mods = new ModsViewModel(this, paths, host);
         Randomizer = new RandomizerViewModel(this, paths, host);
+        Catalog = new CatalogViewModel(this, nexus ?? new NexusCatalog(), host);
         Main = new Command(() => _ = RunMainAsync(), () => !Game.IsBusy);
         PlayAnyway = new Command(() => _ = PlayAsync(Game), () => Game.Phase == Phase.Update);
         ChooseZip = new Command(() => _ = InstallChosenZipAsync(), () => Game.Phase == Phase.Waiting);
@@ -235,7 +237,7 @@ public sealed class MainViewModel : Observable
     public GameViewModel Game
     {
         get => _game;
-        set { if (value is null || value == _game) return; _game = value; Settings.SelectedGame = value.Def.Id; Save(); Mods.OnGameSwitched(); Randomizer.OnGameSwitched(); GameChanged(value); }
+        set { if (value is null || value == _game) return; _game = value; Settings.SelectedGame = value.Def.Id; Save(); Mods.OnGameSwitched(); Randomizer.OnGameSwitched(); Catalog.OnGameSwitched(); GameChanged(value); }
     }
 
     public GroupViewModel Group
@@ -247,6 +249,8 @@ public sealed class MainViewModel : Observable
     public bool ShowSession { get => _tab == 0; set => ShowTab(0, value); }
     public bool ShowMods { get => _tab == 1; set => ShowTab(1, value); }
     public bool ShowRandomizer { get => _tab == 2; set => ShowTab(2, value); }
+    public bool ShowCatalog { get => _tab == 3; set => ShowTab(3, value); }
+    public ICommand OpenCatalog => new Command(() => ShowCatalog = true);
 
     // Un onglet qu'on quitte envoie « faux » : seul celui qu'on choisit compte.
     private void ShowTab(int tab, bool on) { if (!on || _tab == tab) return; _tab = tab; AllChanged(); }

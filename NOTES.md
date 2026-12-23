@@ -2,10 +2,11 @@ Version de test, **encore peu essayée avec les vrais jeux** : fais une copie de
 
 **Nouveau**
 
-- Onglet **Randomizer** pour Elden Ring, Dark Souls III et Dark Souls II : objets et ennemis mélangés, avec un code à partager pour que tout le groupe ait le même mélange. Commence avec un nouveau personnage.
-- Nouvelle interface : une illustration et une couleur par jeu, et le modpack se choisit aussi depuis l'onglet Session.
+- Onglet **Catalogue** pour Elden Ring, Dark Souls III et Armored Core VI : cherche un mod de Nexus Mods dans le launcher. « Ajouter » ouvre sa page, tu y télécharges le fichier, et le launcher l'ajoute à ton modpack.
 
-Tout le groupe doit avoir cette version pour utiliser les codes de randomizer. Tes réglages, groupes et modpacks sont conservés.
+Le launcher ne télécharge aucun mod lui-même et ne demande ni compte ni clé Nexus. Tous les mods affichés ne marchent pas avec Seamless Co-op : lis leur page avant de les ajouter.
+
+Tes réglages, groupes et modpacks sont conservés. Les codes de modpack et de randomizer de la 0.2.0 restent valables.
 
 **À savoir pour le randomizer**
 
@@ -17,4 +18,4 @@ Tout le groupe doit avoir cette version pour utiliser les codes de randomizer. T
 
 L'exe n'est pas signé : Windows peut afficher un avertissement à la première ouverture. Il est généré par GitHub à partir du code de ce dépôt.
 
-Projet non officiel, sans lien avec FromSoftware, Bandai Namco ni les auteurs de Seamless Co-op ou des randomizers.
+Projet non officiel, sans lien avec FromSoftware, Bandai Namco Nexus Mods ni les auteurs de Seamless Co-op ou des randomizers.

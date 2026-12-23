@@ -52,6 +52,7 @@
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,12">
           <RadioButton x:Name="SessionTab" GroupName="Tabs" Style="{StaticResource Tab}" Content="Session" IsChecked="{Binding ShowSession}" />
           <RadioButton x:Name="ModsTab" GroupName="Tabs" Style="{StaticResource Tab}" Content="Mods" IsChecked="{Binding ShowMods}" />
+          <RadioButton x:Name="CatalogTab" GroupName="Tabs" Style="{StaticResource Tab}" Content="Catalogue" IsChecked="{Binding ShowCatalog}" />
           <RadioButton x:Name="RandomizerTab" GroupName="Tabs" Style="{StaticResource Tab}" Content="Randomizer" IsChecked="{Binding ShowRandomizer}" />
         </StackPanel>
 
@@ -83,7 +84,7 @@
                 <StackPanel Visibility="{Binding HasPack, Converter={StaticResource Show}}">
                   <TextBlock Style="{StaticResource Small}" Margin="0,0,0,6" Text="Nom du modpack" />
                   <TextBox x:Name="PackName" AutomationProperties.Name="Nom du modpack" MaxLength="40" Margin="0,0,0,12" Text="{Binding Selected.Name, UpdateSourceTrigger=PropertyChanged}" />
-                  <TextBlock Style="{StaticResource Small}" Margin="0,0,0,12" Text="Aucun mod pour l'instant. Télécharge un mod sur Nexus, puis ajoute son fichier ici." Visibility="{Binding IsEmpty, Converter={StaticResource Show}}" />
+                  <TextBlock Style="{StaticResource Small}" Margin="0,0,0,12" Text="Aucun mod pour l'instant. Cherche-en un dans le catalogue, ou ajoute un fichier que tu as déjà." Visibility="{Binding IsEmpty, Converter={StaticResource Show}}" />
                   <ItemsControl x:Name="ModRows" ItemsSource="{Binding Rows, Mode=OneWay}" Focusable="False">
                     <ItemsControl.ItemTemplate><DataTemplate>
                       <Border BorderBrush="{DynamicResource Raised}" BorderThickness="0,0,0,1" Padding="0,8">
@@ -112,7 +113,8 @@
                   <TextBlock x:Name="ConflictText" Style="{StaticResource Small}" Margin="0,12,0,0" Text="{Binding Conflict, Mode=OneWay}" Visibility="{Binding HasConflict, Converter={StaticResource Show}}" />
                   <WrapPanel Margin="0,16,0,0">
                     <Button x:Name="DownloadMissingButton" Margin="0,0,8,8" Background="{DynamicResource Bone}" BorderThickness="0" Foreground="{DynamicResource Ground}" Content="{Binding MissingLabel, Mode=OneWay}" Command="{Binding DownloadMissing}" Visibility="{Binding HasMissing, Converter={StaticResource Show}}" />
-                    <Button x:Name="AddModButton" Margin="0,0,8,8" Content="Ajouter un mod" Command="{Binding AddMod}" />
+                    <Button x:Name="AddModButton" Margin="0,0,8,8" Content="Ajouter un fichier" Command="{Binding AddMod}" />
+                    <Button x:Name="OpenCatalogButton" Margin="0,0,8,8" Content="Chercher sur Nexus" Command="{Binding DataContext.OpenCatalog, ElementName=Page}" />
                   </WrapPanel>
                 </StackPanel>
               </StackPanel>
@@ -130,6 +132,46 @@
             </Grid>
           </StackPanel>
          </Grid>
+        </Grid>
+
+        <Grid Grid.Row="1" Visibility="{Binding ShowCatalog, Converter={StaticResource Show}}">
+         <TextBlock TextWrapping="Wrap" MaxWidth="620" HorizontalAlignment="Left" Text="{Binding Mods.UnsupportedText, Mode=OneWay}" Visibility="{Binding Mods.IsUnsupported, Converter={StaticResource Show}}" />
+         <StackPanel DataContext="{Binding Catalog}" Visibility="{Binding IsSupported, Converter={StaticResource Show}}" Margin="0,0,0,64">
+          <DockPanel>
+            <Button x:Name="PopularButton" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Margin="8,0,0,0" Content="Les plus téléchargés" Command="{Binding Popular}" />
+            <Button x:Name="SearchButton" DockPanel.Dock="Right" Margin="8,0,0,0" Background="{DynamicResource Bone}" BorderThickness="0" Foreground="{DynamicResource Ground}" Content="Chercher" Command="{Binding Search}" />
+            <TextBox x:Name="SearchBox" AutomationProperties.Name="Chercher un mod sur Nexus" MaxLength="100" Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}">
+              <TextBox.InputBindings><KeyBinding Key="Enter" Command="{Binding Search}" /></TextBox.InputBindings>
+            </TextBox>
+          </DockPanel>
+          <TextBlock x:Name="CatalogStatus" Margin="2,14,0,2" TextWrapping="Wrap" Text="{Binding Status, Mode=OneWay}" AutomationProperties.LiveSetting="Polite" />
+          <TextBlock x:Name="CatalogTarget" Style="{StaticResource Small}" Margin="2,0,0,12" Text="{Binding Target, Mode=OneWay}" />
+          <ItemsControl x:Name="CatalogRows" ItemsSource="{Binding Rows, Mode=OneTime}" Focusable="False" Margin="0,0,-32,0">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate><DataTemplate>
+              <Border BorderBrush="{DynamicResource Raised}" BorderThickness="0,1,0,0" Padding="0,16" Margin="0,0,32,0">
+                <DockPanel>
+                  <Border DockPanel.Dock="Left" Width="176" Height="99" Margin="0,0,18,0" VerticalAlignment="Top" Background="{DynamicResource Raised}">
+                    <Grid>
+                      <Path Style="{StaticResource Icon}" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0.5" Data="{StaticResource IconScroll}" />
+                      <Image Source="{Binding Image, Mode=OneWay}" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Grid>
+                  </Border>
+                  <StackPanel>
+                    <TextBlock FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name, Mode=OneWay}" Text="{Binding Name, Mode=OneWay}" />
+                    <TextBlock Style="{StaticResource Small}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding Detail, Mode=OneWay}" Text="{Binding Detail, Mode=OneWay}" />
+                    <TextBlock FontSize="14" Margin="0,6,0,8" Height="38" LineHeight="19" LineStackingStrategy="BlockLineHeight" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding Summary, Mode=OneWay}" Text="{Binding Summary, Mode=OneWay}" />
+                    <StackPanel Orientation="Horizontal">
+                      <Button Content="{Binding AddLabel, Mode=OneWay}" AutomationProperties.Name="{Binding AddName, Mode=OneWay}" Command="{Binding Add}" />
+                      <Button Style="{StaticResource Quiet}" Margin="4,0,0,0" Content="Voir sur Nexus" AutomationProperties.Name="{Binding OpenName, Mode=OneWay}" Command="{Binding Open}" />
+                    </StackPanel>
+                  </StackPanel>
+                </DockPanel>
+              </Border>
+            </DataTemplate></ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Button x:Name="MoreButton" HorizontalAlignment="Center" Margin="0,8,0,0" Content="Afficher la suite" Command="{Binding More}" Visibility="{Binding HasMore, Converter={StaticResource Show}}" />
+         </StackPanel>
         </Grid>
 
         <Grid Grid.Row="1" Visibility="{Binding ShowRandomizer, Converter={StaticResource Show}}">
@@ -266,6 +308,14 @@
       </Grid>
     </StackPanel>
     </ScrollViewer>
+    <Grid VerticalAlignment="Bottom" Margin="48,0,48,24" Visibility="{Binding ShowCatalog, Converter={StaticResource Show}}">
+      <Border DataContext="{Binding Mods}" MaxWidth="860" HorizontalAlignment="Center" Background="{DynamicResource Raised}" BorderBrush="{DynamicResource Gold}" BorderThickness="1" CornerRadius="22" Padding="20,6" Visibility="{Binding HasMessage, Converter={StaticResource Show}}">
+        <DockPanel MinHeight="32">
+          <Button x:Name="CancelCatalogButton" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Margin="12,0,0,0" Content="Arrêter" Command="{Binding Cancel}" Visibility="{Binding IsWaiting, Converter={StaticResource Show}}" />
+          <TextBlock x:Name="CatalogMessage" VerticalAlignment="Center" TextWrapping="Wrap" Text="{Binding Message, Mode=OneWay}" AutomationProperties.LiveSetting="Polite" />
+        </DockPanel>
+      </Border>
+    </Grid>
     <Grid IsHitTestVisible="False" Margin="14">
       <Path HorizontalAlignment="Left" VerticalAlignment="Top" Stroke="{DynamicResource Gold}" StrokeThickness="1.2" Opacity="0.85" RenderTransformOrigin="0.5,0.5" Data="M0.600 30V8Q0.600 0.600 8 0.600H30 M7 22V7H22 M7 7L13 13"><Path.RenderTransform><ScaleTransform ScaleX="1" ScaleY="1" /></Path.RenderTransform></Path>
       <Path HorizontalAlignment="Right" VerticalAlignment="Top" Stroke="{DynamicResource Gold}" StrokeThickness="1.2" Opacity="0.85" RenderTransformOrigin="0.5,0.5" Data="M0.600 30V8Q0.600 0.600 8 0.600H30 M7 22V7H22 M7 7L13 13"><Path.RenderTransform><ScaleTransform ScaleX="-1" ScaleY="1" /></Path.RenderTransform></Path>

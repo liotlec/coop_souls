@@ -166,6 +166,7 @@ public sealed class ModsViewModel : Observable
         }).ToList();
         _conflict = Pack is null ? "" : FindConflict(game, Pack);
         AllChanged();
+        _main.Catalog?.OnPackChanged();
         CommandManager.InvalidateRequerySuggested();
     }
 
@@ -277,27 +278,57 @@ public sealed class ModsViewModel : Observable
     {
         var (game, pack) = (Game, Pack);
         if (pack is null || PickArchive(game) is not { } file) return;
+        await RunAsync(() => AddFileAsync(game, pack, file));
+    }
+
+    /// <summary>Ouvre la page du mod sur Nexus, puis ajoute au modpack le fichier que le joueur y télécharge.</summary>
+    public async Task AddFromNexusAsync(int id, string title)
+    {
+        var (game, pack) = (Game, Pack);
+        if (!IsIdle || !game.SupportsMods) return;
+        using var work = new CancellationTokenSource();
+        _work = work;
         await RunAsync(async () =>
         {
-            Message = "Lecture du mod.";
-            var hash = await Task.Run(() => ModLibrary.Hash(file));
-            // Le fichier est peut-être justement un mod que le modpack attend.
-            var expected = pack.Mods.Where(m => m.Hash == hash && !Library.Has(game, m)).ToList();
-            if (expected.Count == 0)
-            {
-                var roots = await Task.Run(() => ModLibrary.FindRoots(file, game));
-                var root = roots.Count == 1 ? roots[0] : PickVariant(Path.GetFileName(file), roots);
-                if (root is null) { Message = ""; return; }
-                var (name, id) = NexusLinks.FromFileName(file);
-                if (roots.Count > 1) name += $" ({root.TrimEnd('/').Split('/')[^1]})";
-                var mod = new ModRef(hash, name, Path.GetFileName(file), id, root);
-                if (pack.Mods.Any(m => m.SameAs(mod))) { Message = "Ce mod est déjà dans le modpack."; return; }
-                await Task.Run(() => Library.Install(game, mod, file));
-                pack.Mods.Add(mod);
-            }
-            else foreach (var m in expected) await Task.Run(() => Library.Install(game, m, file));
-            _message = "Mod ajouté.";
+            var since = DateTime.UtcNow;
+            _host.OpenUrl(NexusLinks.Page(game, id));
+            Message = $"Sur la page Nexus, télécharge « {title} ». Je le repère dans Téléchargements et je l'ajoute.";
+            var file = await DownloadWatcher.WaitNexusAsync(_paths.Downloads, game, id, since, _main.PollEvery, work.Token);
+            if (pack is not null) { await AddFileAsync(game, pack, file, id, title); return; }
+            // Le modpack n'est créé que si le mod est bon.
+            pack = new Modpack { Name = Unique(game, "Mon modpack") };
+            await AddFileAsync(game, pack, file, id, title);
+            if (pack.Mods.Count == 0) return;
+            var state = _main.Settings.Game(game.Id);
+            state.Packs.Add(pack);
+            state.SelectedPack = state.Packs.Count - 1;
+            if (Game == game) Reload();
         });
+        _work = null;
+        Refresh();
+    }
+
+    private async Task AddFileAsync(GameDef game, Modpack pack, string file, int nexusId = 0, string? title = null)
+    {
+        Message = "Lecture du mod.";
+        var hash = await Task.Run(() => ModLibrary.Hash(file));
+        // Le fichier est peut-être justement un mod que le modpack attend.
+        var expected = pack.Mods.Where(m => m.Hash == hash && !Library.Has(game, m)).ToList();
+        if (expected.Count == 0)
+        {
+            var roots = await Task.Run(() => ModLibrary.FindRoots(file, game));
+            var root = roots.Count == 1 ? roots[0] : PickVariant(Path.GetFileName(file), roots);
+            if (root is null) { Message = ""; return; }
+            var (name, id) = NexusLinks.FromFileName(file);
+            if (id == 0 && nexusId > 0) (name, id) = (title ?? name, nexusId);
+            if (roots.Count > 1) name += $" ({root.TrimEnd('/').Split('/')[^1]})";
+            var mod = new ModRef(hash, name, Path.GetFileName(file), id, root);
+            if (pack.Mods.Any(m => m.SameAs(mod))) { Message = "Ce mod est déjà dans le modpack."; return; }
+            await Task.Run(() => Library.Install(game, mod, file));
+            pack.Mods.Add(mod);
+        }
+        else foreach (var m in expected) await Task.Run(() => Library.Install(game, m, file));
+        _message = title is null ? "Mod ajouté." : $"« {title} » est ajouté à « {pack.Name} ».";
     }
 
     public async Task DownloadMissingAsync()

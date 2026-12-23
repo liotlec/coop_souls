@@ -49,6 +49,38 @@ public static class DownloadWatcher
         }
     }
 
+    /// <summary>
+    /// Attend un nouveau fichier de cette page Nexus. Un fichier dont le nom ne porte aucun numéro est accepté
+    /// s'il contient bien un mod du jeu ; celui d'une autre page est ignoré.
+    /// </summary>
+    public static async Task<string> WaitNexusAsync(string folder, GameDef game, int nexusId, DateTime sinceUtc, TimeSpan every, CancellationToken ct)
+    {
+        sinceUtc -= ClockMargin;
+        while (true)
+        {
+            ct.ThrowIfCancellationRequested();
+            foreach (var f in Archives(folder).Where(f => f.Length > 0 && (f.LastWriteTimeUtc >= sinceUtc || f.CreationTimeUtc >= sinceUtc)))
+            {
+                var (_, id) = NexusLinks.FromFileName(f.Name);
+                if (id == nexusId ? await Task.Run(() => IsComplete(f), ct) : id == 0 && await Task.Run(() => IsMod(f, game), ct)) return f.FullName;
+            }
+            await Task.Delay(every, ct);
+        }
+    }
+
+    // Tant que le navigateur écrit, il garde le fichier ouvert.
+    private static bool IsComplete(FileInfo f)
+    {
+        try { using var s = new FileStream(f.FullName, FileMode.Open, FileAccess.Read, FileShare.Read); return true; }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; }
+    }
+
+    private static bool IsMod(FileInfo f, GameDef game)
+    {
+        try { return IsComplete(f) && ModLibrary.FindRoots(f.FullName, game).Count > 0; }
+        catch (Exception e) when (e is LauncherException or IOException or UnauthorizedAccessException) { return false; }
+    }
+
     private static List<FileInfo> Archives(string folder)
     {
         try
