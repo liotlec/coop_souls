@@ -2,6 +2,8 @@
 
 Installe, met à jour et lance les mods Seamless Co-op, avec un mot de passe par groupe d'amis.
 
+**[Télécharger la dernière version](https://github.com/liotlec/coop_souls/releases)** (version de test, pas encore essayée avec les vrais jeux)
+
 | Jeu | Installation |
 |---|---|
 | Elden Ring, Dark Souls II (Scholar of the First Sin), Armored Core VI | Automatique, depuis le GitHub de l'auteur du mod (empreinte SHA-256 vérifiée) |
@@ -41,6 +43,7 @@ Le mod lit son mot de passe en clair dans son propre `.ini`. N'utilise pas un mo
 SDK .NET 10 requis.
 
 - Générer l'exe : `.\publier.ps1`
+- Publier une version : mettre à jour `NOTES.md` et la version dans le `.csproj`, puis envoyer un tag `v…`. GitHub génère l'exe et le publie.
 - Tester : `dotnet test tests\SeamlessLauncher.Tests`
 - Essayer sans toucher aux vrais jeux : `SeamlessLauncher.exe --bac-a-sable C:\un\dossier`
 - Ajouter un jeu : une entrée dans `src\SeamlessLauncher\Core\Games.cs`, et son illustration dans `MainWindow.xaml`.

@@ -1,0 +1,23 @@
+# Quand un tag « v… » est envoyé : teste, génère l'exe et le publie en version de test.
+name: Publier l'exe
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  publier:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet test tests/SeamlessLauncher.Tests
+      - run: ./publier.ps1
+        shell: pwsh
+      - run: gh release create $env:GITHUB_REF_NAME dist/SeamlessLauncher.exe --verify-tag --prerelease --title "Seamless Launcher $env:GITHUB_REF_NAME (version de test)" --notes-file NOTES.md
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
