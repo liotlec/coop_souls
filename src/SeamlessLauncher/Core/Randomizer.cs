@@ -3,6 +3,8 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using System.Xml;
+using System.Xml.Linq;
 
 namespace SeamlessLauncher.Core;
 
@@ -36,6 +38,7 @@ public sealed class RandomizerState
 public sealed partial class Randomizer(AppPaths paths)
 {
     private const long MaxSize = 8L << 30;
+    private const string SettingsSection = "RandomizerCommon.Properties.Settings", ConfigLibrary = "System.Configuration.ConfigurationManager";
     private const string EngineExe = "modengine2_launcher.exe";
     private const string OtherLaunchFile = "randomizer-launcher.me3"; // écrit à la place du premier si l'option me3 est cochée
     private static readonly string[] ConfigFiles = ["er_config.txt", "ir_config.txt"];
@@ -114,6 +117,46 @@ public sealed partial class Randomizer(AppPaths paths)
             var target = Path.Combine(to, Path.GetRelativePath(from, f));
             Directory.CreateDirectory(Path.GetDirectoryName(target)!);
             File.Copy(f, target, true);
+        }
+    }
+
+    /// <summary>
+    /// Donne au randomizer le chemin du jeu : sans lui, il ne cherche que dans le dossier Steam habituel.
+    /// C'est la valeur par défaut de son réglage « Exe » ; un choix que le joueur y a déjà enregistré reste prioritaire.
+    /// </summary>
+    public void SetGamePath(GameDef game, string gameDir)
+    {
+        if (game.Randomizer is not { InGame: false } || Exe(game, gameDir) is not { } exe) return;
+        // Selon la façon dont le programme est publié, .NET lit l'un ou l'autre.
+        foreach (var file in new[] { Path.ChangeExtension(exe, ".dll.config"), exe + ".config" })
+        {
+            XDocument xml;
+            try { xml = File.Exists(file) ? XDocument.Load(file) : new XDocument(new XElement("configuration")); }
+            catch (XmlException) { continue; } // illisible : le randomizer demandera le chemin, comme avant
+            if (xml.Root is not { } root) continue;
+
+            // .NET exige que les déclarations soient en tête du fichier.
+            if (root.Element("configSections") is not { } sections) root.AddFirst(sections = new XElement("configSections"));
+            var group = Child(sections, "sectionGroup", "userSettings", ("type", "System.Configuration.UserSettingsGroup, " + ConfigLibrary));
+            Child(group, "section", SettingsSection, ("type", "System.Configuration.ClientSettingsSection, " + ConfigLibrary),
+                ("allowExeDefinition", "MachineToLocalUser"), ("requirePermission", "false"));
+            var user = Only(root, "userSettings");
+            var setting = Child(Only(user, SettingsSection), "setting", "Exe", ("serializeAs", "String"));
+            setting.SetElementValue("value", Path.Combine(gameDir, game.ExeName));
+            xml.Save(file);
+        }
+
+        static XElement Only(XElement parent, string name)
+        {
+            if (parent.Element(name) is not { } e) parent.Add(e = new XElement(name));
+            return e;
+        }
+        static XElement Child(XElement parent, string tag, string name, params (string Key, string Value)[] attributes)
+        {
+            if (parent.Elements(tag).FirstOrDefault(e => (string?)e.Attribute("name") == name) is { } found) return found;
+            var e = new XElement(tag, new XAttribute("name", name), attributes.Select(a => new XAttribute(a.Key, a.Value)));
+            parent.Add(e);
+            return e;
         }
     }
 

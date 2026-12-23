@@ -107,6 +107,51 @@ public sealed class RandomizerTests : IDisposable
         Assert.Contains("me3.exe", Assert.Single(_host.Started));
     }
 
+    /// <summary>Lit le réglage « Exe » comme le fait .NET : valeur par défaut du programme, puis choix du joueur s'il existe.</summary>
+    private string? ReadExe(string config, string? saved = null)
+    {
+        var map = new System.Configuration.ExeConfigurationFileMap { ExeConfigFilename = config };
+        map.RoamingUserConfigFilename = map.LocalUserConfigFilename = saved ?? Path.Combine(_box.Root, "aucun.config");
+        var read = System.Configuration.ConfigurationManager.OpenMappedExeConfiguration(map, System.Configuration.ConfigurationUserLevel.PerUserRoamingAndLocal);
+        var section = Assert.IsType<System.Configuration.ClientSettingsSection>(read.GetSectionGroup("userSettings")!.Sections["RandomizerCommon.Properties.Settings"]);
+        return section.Settings.Get("Exe")?.Value.ValueXml.InnerText;
+    }
+
+    [Fact] public async Task Le_randomizer_s_ouvre_avec_le_chemin_du_jeu()
+    {
+        await _vm.StartAsync();
+        foreach (var g in new[] { Games.EldenRing, Games.DarkSouls3 })
+        {
+            Show(_vm, g);
+            await Install(_vm, _box, Zip(_box, g, $"Randomizer-{g.Randomizer!.NexusId}-1-1766000000.zip"));
+            var exe = Path.Combine(Home(_box, g), g.Randomizer.Exes[0]);
+            var (first, second) = (Path.ChangeExtension(exe, ".dll.config"), exe + ".config");
+            // Un fichier fourni avec le randomizer est complété, pas remplacé.
+            File.WriteAllText(first, "<?xml version=\"1.0\"?><configuration><runtime><x /></runtime></configuration>");
+            var expected = Path.Combine(_box.Dir(g), g.ExeName);
+            for (var i = 0; i < 2; i++)
+            {
+                _vm.Randomizer.Open.Execute(null);
+                Assert.Equal(expected, ReadExe(first));
+                Assert.Equal(expected, ReadExe(second));
+            }
+            Assert.Contains("<x />", File.ReadAllText(first));
+            Assert.Equal(1, File.ReadAllText(first).Split("<setting ").Length - 1);
+
+            // Ce que le joueur a choisi lui-même dans le randomizer passe devant.
+            var saved = Path.Combine(_box.Root, g.Id + "-user.config");
+            File.WriteAllText(saved, "<configuration><userSettings><RandomizerCommon.Properties.Settings><setting name=\"Exe\" serializeAs=\"String\"><value>D:\\choix.exe</value></setting></RandomizerCommon.Properties.Settings></userSettings></configuration>");
+            Assert.Equal(@"D:\choix.exe", ReadExe(first, saved));
+
+            // Un fichier illisible n'empêche pas d'ouvrir le randomizer.
+            File.WriteAllText(first, "<oups");
+            var opened = _host.Started.Count;
+            _vm.Randomizer.Open.Execute(null);
+            Assert.Equal(opened + 1, _host.Started.Count);
+            Assert.Equal("<oups", File.ReadAllText(first));
+        }
+    }
+
     [Fact] public async Task L_option_me3_du_randomizer_est_comprise()
     {
         await _vm.StartAsync();

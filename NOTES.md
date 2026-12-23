@@ -1,6 +1,10 @@
 Version de test, **encore peu essayée avec les vrais jeux** : fais une copie de tes sauvegardes avant de jouer.
 
-**Nouveau**
+**Corrigé dans la 0.3.1**
+
+- « Ouvrir le randomizer » remplit le chemin du jeu pour Elden Ring et Dark Souls III, même si le jeu est sur un autre disque. Un chemin déjà choisi dans le randomizer reste prioritaire.
+
+**Nouveau depuis la 0.3.0**
 
 - Onglet **Catalogue** pour Elden Ring, Dark Souls III et Armored Core VI : cherche un mod de Nexus Mods dans le launcher. « Ajouter » ouvre sa page, tu y télécharges le fichier, et le launcher l'ajoute à ton modpack.
 

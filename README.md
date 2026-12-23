@@ -42,7 +42,7 @@ Le launcher ne télécharge aucun mod lui-même et ne demande ni compte ni clé.
 L'onglet **Randomizer** mélange les objets et les ennemis, avec le même résultat pour tout le groupe :
 
 1. **Télécharger le randomizer** ouvre sa page Nexus ; le launcher repère le zip et l'installe.
-2. **Ouvrir le randomizer** : choisis tes options et clique sur *Randomize*. Le launcher voit le mélange dès qu'il est fait.
+2. **Ouvrir le randomizer** : choisis tes options et clique sur *Randomize*. Le dossier du jeu est déjà rempli. Le launcher voit le mélange dès qu'il est fait.
 3. **Copier le code** donne à tes amis la version exacte, la graine et les options. Ils le collent, puis refont le mélange de leur côté. Le launcher refuse de lancer un mélange différent.
 
 | Jeu | Randomizer | Chargement |

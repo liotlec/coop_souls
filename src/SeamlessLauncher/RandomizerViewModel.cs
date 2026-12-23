@@ -196,6 +196,8 @@ public sealed class RandomizerViewModel : Observable
     private void OpenTool()
     {
         if (_tool.Exe(Game, Dir) is not { } exe) { Refresh(); return; }
+        try { _tool.SetGamePath(Game, Dir!); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } // il demandera le chemin lui-même
         try { _host.Start(exe, Path.GetDirectoryName(exe)!); }
         catch (LauncherException) { Message = "Windows n'a pas pu ouvrir le randomizer. Vérifie que ton antivirus ne l'a pas bloqué."; }
     }
