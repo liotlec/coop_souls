@@ -1,0 +1,280 @@
+<Window x:Class="SeamlessLauncher.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Seamless Launcher" Width="1280" Height="840" MinWidth="1080" MinHeight="700"
+        Icon="/SeamlessLauncher;component/Assets/app.ico" WindowStartupLocation="CenterScreen"
+        Background="{StaticResource Ground}" Foreground="{StaticResource Ink}"
+        FontFamily="Segoe UI" FontSize="16" UseLayoutRounding="True">
+  <Grid Background="{StaticResource Ground}">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="272" /><ColumnDefinition /></Grid.ColumnDefinitions>
+
+    <DockPanel Background="{StaticResource Side}">
+      <TextBlock DockPanel.Dock="Top" Margin="28,28,16,24" FontFamily="{StaticResource Title}" FontSize="25" Text="Seamless Launcher" />
+      <ListBox x:Name="GameList" AutomationProperties.Name="Jeux" Margin="16,0" VerticalAlignment="Top" Style="{StaticResource Plain}" ItemContainerStyle="{StaticResource GameItem}"
+               ItemsSource="{Binding Games, Mode=OneTime}" SelectedItem="{Binding Game}">
+        <ListBox.ItemTemplate><DataTemplate>
+          <DockPanel>
+            <Border x:Name="Sky" Width="40" Height="48" CornerRadius="6" Margin="0,0,14,0" Background="{StaticResource SkyEr}" />
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="{Binding Name, Mode=OneWay}" Foreground="{StaticResource Ink}" FontWeight="SemiBold" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding Status, Mode=OneWay}" Style="{StaticResource Small}" />
+            </StackPanel>
+          </DockPanel>
+          <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding Def.Id}" Value="ds3"><Setter TargetName="Sky" Property="Background" Value="{StaticResource SkyDs3}" /></DataTrigger>
+            <DataTrigger Binding="{Binding Def.Id}" Value="dsr"><Setter TargetName="Sky" Property="Background" Value="{StaticResource SkyDsr}" /></DataTrigger>
+            <DataTrigger Binding="{Binding Def.Id}" Value="ds2"><Setter TargetName="Sky" Property="Background" Value="{StaticResource SkyDs2}" /></DataTrigger>
+            <DataTrigger Binding="{Binding Def.Id}" Value="ac6"><Setter TargetName="Sky" Property="Background" Value="{StaticResource SkyAc6}" /></DataTrigger>
+          </DataTemplate.Triggers>
+        </DataTemplate></ListBox.ItemTemplate>
+      </ListBox>
+    </DockPanel>
+
+    <ScrollViewer x:Name="Page" Grid.Column="1" VerticalScrollBarVisibility="Auto" Focusable="False" SizeChanged="OnPageSizeChanged">
+    <StackPanel>
+      <Grid x:Name="Hero" Height="390" ClipToBounds="True">
+        <Rectangle Fill="{StaticResource SkyEr}" Visibility="{Binding IsEr, Converter={StaticResource Show}}" />
+        <Rectangle Fill="{StaticResource SkyDs3}" Visibility="{Binding IsDs3, Converter={StaticResource Show}}" />
+        <Rectangle Fill="{StaticResource SkyDsr}" Visibility="{Binding IsDsr, Converter={StaticResource Show}}" />
+        <Rectangle Fill="{StaticResource SkyDs2}" Visibility="{Binding IsDs2, Converter={StaticResource Show}}" />
+        <Rectangle Fill="{StaticResource SkyAc6}" Visibility="{Binding IsAc6, Converter={StaticResource Show}}" />
+        <Grid x:Name="Art" HorizontalAlignment="Right" VerticalAlignment="Bottom">
+            <Viewbox Visibility="{Binding IsEr, Converter={StaticResource Show}}">
+              <Canvas Width="620" Height="400">
+                <Path Fill="#B9B45F" Opacity="0.35"><Path.Data><EllipseGeometry Center="400,150" RadiusX="190" RadiusY="190" /></Path.Data></Path>
+                <Path Fill="#5D7350" Data="M0 400 Q110 290 250 320 T480 300 T620 310 V400 H0Z" />
+                <Path Fill="#F0DC8E" Data="M384 400 C392 300 386 240 360 190 C330 150 290 140 250 146 C300 124 346 134 374 164 C378 120 360 80 330 50 C376 72 396 110 400 150 C408 104 432 66 476 44 C446 80 428 122 426 166 C456 132 506 122 556 146 C506 144 464 158 440 196 C418 240 416 300 428 400Z" />
+                <Path Fill="#CDA94C" Data="M408 400 C404 300 410 230 426 166 C456 132 506 122 556 146 C506 144 464 158 440 196 C418 240 416 300 428 400Z" />
+                <Path Fill="#F0DC8E"><Path.Data><GeometryGroup FillRule="Nonzero">
+                  <EllipseGeometry Center="246,140" RadiusX="74" RadiusY="34" /><EllipseGeometry Center="326,60" RadiusX="86" RadiusY="42" /><EllipseGeometry Center="478,52" RadiusX="92" RadiusY="44" /><EllipseGeometry Center="560,140" RadiusX="76" RadiusY="34" /><EllipseGeometry Center="402,30" RadiusX="90" RadiusY="40" />
+                </GeometryGroup></Path.Data></Path>
+                <Path Fill="#CDA94C"><Path.Data><GeometryGroup FillRule="Nonzero">
+                  <EllipseGeometry Center="500,68" RadiusX="66" RadiusY="24" /><EllipseGeometry Center="574,152" RadiusX="56" RadiusY="20" /><EllipseGeometry Center="344,78" RadiusX="58" RadiusY="20" /><EllipseGeometry Center="258,152" RadiusX="52" RadiusY="18" />
+                </GeometryGroup></Path.Data></Path>
+                <Path Fill="#263A30" Data="F1 M0 400 Q160 336 330 366 T620 352 V400 H0Z M120 362 V316 H132 V304 H146 V316 H158 V362Z M172 366 V334 H190 V366Z" />
+              </Canvas>
+            </Viewbox>
+            <Viewbox Visibility="{Binding IsDs3, Converter={StaticResource Show}}">
+              <Canvas Width="620" Height="400">
+                <Path Fill="#E58A4C" Opacity="0.4"><Path.Data><EllipseGeometry Center="400,140" RadiusX="128" RadiusY="128" /></Path.Data></Path>
+                <Path Fill="#F7C98A"><Path.Data><EllipseGeometry Center="400,140" RadiusX="96" RadiusY="96" /></Path.Data></Path>
+                <Path Fill="#32191D"><Path.Data><EllipseGeometry Center="400,140" RadiusX="80" RadiusY="80" /></Path.Data></Path>
+                <Path Fill="#F7C98A" Data="M386 214 C382 260 392 290 388 330 L400 344 L410 326 C406 290 416 260 412 214Z" />
+                <Path Fill="#7A3630" Data="M60 400 V290 L76 240 L92 290 V310 H130 V250 L150 176 L170 250 V320 H214 V276 L228 230 L242 276 V330 H300 V400Z" />
+                <Path Fill="#5C272A" Data="M330 400 V338 H372 V290 L388 246 L404 290 V338 H470 V270 L494 190 L518 270 V312 H556 V260 L572 212 L588 260 V400Z" />
+                <Path Fill="#471D22" Data="M494 190 L518 270 V312 H556 V400 H494Z" />
+                <Path Fill="#271317" Data="M0 400 Q110 356 240 368 T480 362 T620 374 V400 H0Z" />
+              </Canvas>
+            </Viewbox>
+            <Viewbox Visibility="{Binding IsDsr, Converter={StaticResource Show}}">
+              <Canvas Width="620" Height="400">
+                <Path Fill="#7FA3A8" Opacity="0.45" Data="M150 400 V150 Q150 40 260 40 Q370 40 370 150 V400Z M430 400 V170 Q430 80 520 80 Q610 80 610 170 V400Z" />
+                <Path Fill="#F0A25C" Opacity="0.28"><Path.Data><EllipseGeometry Center="390,270" RadiusX="140" RadiusY="140" /></Path.Data></Path>
+                <Path Fill="#EE8A43" Data="M330 340 C300 290 340 262 344 216 C372 240 374 262 380 276 C396 246 388 206 404 170 C430 216 424 250 436 276 C446 262 450 248 448 232 C482 274 470 316 450 340Z" />
+                <Path Fill="#FFD993" Data="M356 342 C344 306 366 290 372 262 C390 282 392 296 396 306 C406 290 408 270 412 256 C436 292 434 320 424 342Z" />
+                <Path Fill="#DFE6E2" Data="M386 110 H396 V352 H386Z" /><Path Fill="#93A5A6" Data="M391 110 H396 V352 H391Z" />
+                <Path Fill="#40565C" Data="F1 M356 118 Q391 104 426 118 V126 H356Z M386 70 H396 V112 H386Z" />
+                <Path Fill="#DFE6E2"><Path.Data><EllipseGeometry Center="391,64" RadiusX="10" RadiusY="10" /></Path.Data></Path>
+                <Path Fill="#C9CCC2" Data="M290 362 Q340 326 392 338 Q450 326 498 362Z" /><Path Fill="#8E9A96" Data="M392 338 Q450 326 498 362 H392Z" />
+                <Path Fill="#14242B" Data="M0 400 Q150 354 330 360 T620 358 V400 H0Z" />
+              </Canvas>
+            </Viewbox>
+            <Viewbox Visibility="{Binding IsDs2, Converter={StaticResource Show}}">
+              <Canvas Width="620" Height="400">
+                <Path Fill="#F2C878" Opacity="0.35"><Path.Data><EllipseGeometry Center="430,190" RadiusX="136" RadiusY="136" /></Path.Data></Path>
+                <Path Fill="#FBE3AC"><Path.Data><EllipseGeometry Center="430,190" RadiusX="86" RadiusY="86" /></Path.Data></Path>
+                <Path Fill="#8A6535" Data="M620 176 L574 182 L552 204 L530 210 L512 262 H620Z" />
+                <Path Fill="#6E4F2A" Data="M150 262 H620 V400 H60 Q110 300 150 262Z" />
+                <Path Fill="#FBE3AC" Data="F1 M352 268 H508 V275 H352Z M372 286 H488 V292 H372Z M392 304 H470 V309 H392Z M408 322 H454 V326 H408Z" />
+                <Path Fill="#4B371F" Data="M252 340 L262 140 L277 116 L292 140 L302 340Z" />
+                <Path Fill="#A47C46" Data="M277 116 L292 140 L302 340 H283Z" />
+                <Path Fill="#241A0F" Data="M0 400 Q90 344 210 334 L330 332 Q372 340 392 368 T620 384 V400Z" />
+                <Path Stroke="#241A0F" StrokeThickness="5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M196 340 Q198 300 188 262 M191 290 Q168 276 160 250 M193 304 Q214 288 218 262 M189 270 Q182 250 190 232" />
+              </Canvas>
+            </Viewbox>
+            <Viewbox Visibility="{Binding IsAc6, Converter={StaticResource Show}}">
+              <Canvas Width="620" Height="400">
+                <Path Fill="#D9DDDC" Opacity="0.35"><Path.Data><EllipseGeometry Center="400,170" RadiusX="160" RadiusY="160" /></Path.Data></Path>
+                <Path Fill="#6E787D" Data="F1 M130 400 V210 H152 V170 H164 V210 H190 V400Z M206 400 V262 H262 V400Z M540 400 V190 H556 V130 H566 V190 H596 V400Z M500 400 V286 H620 V400Z" />
+                <Path Fill="#2B3238" Data="M444 134 L454 52 L470 52 L466 136Z" /><Path Fill="#2B3238" Data="M462 232 H604 V244 H548 V258 H462Z" />
+                <Path Fill="#2B3238" Data="F1 M318 78 L356 88 L350 140 L312 130Z M350 160 L378 138 H422 L450 160 L440 226 L420 256 H380 L360 226Z M384 112 L396 98 H410 L420 113 L416 142 H386Z M410 104 L420 62 L422 106Z M300 140 L348 130 L354 176 L312 188Z M500 140 L452 130 L446 176 L488 188Z M312 184 L342 178 L340 252 L316 258Z M488 184 L458 178 L460 252 L484 258Z M352 246 H390 L382 304 L368 352 L388 376 H324 L340 350 L344 300Z M448 246 H410 L418 304 L432 352 L412 376 H476 L460 350 L456 300Z" />
+                <Path Fill="#56616A" Data="F1 M426 140 L450 160 L440 226 L420 256 H404 L414 206 L422 160Z M500 140 L476 135 L470 181 L488 188Z M448 246 H432 L438 304 L448 352 L440 376 H476 L460 350 L456 300Z M386 164 H414 L408 200 H392Z" />
+                <Path Fill="#E4573D" Data="F1 M392 118 H415 V125 H392Z M318 92 L352 100 L351 107 L317 99Z M302 150 L349 140 L350 147 L304 157Z" />
+                <Path Fill="#171B1F" Data="M0 400 Q150 362 330 370 T620 364 V400 H0Z" />
+              </Canvas>
+            </Viewbox>
+        </Grid>
+
+        <StackPanel Margin="40" VerticalAlignment="Bottom" HorizontalAlignment="Left">
+          <TextBlock MaxWidth="420" HorizontalAlignment="Left" FontFamily="{StaticResource Title}" FontSize="48" LineHeight="52" TextWrapping="Wrap" Text="{Binding Game.Name, Mode=OneWay}" AutomationProperties.HeadingLevel="Level1" />
+          <TextBlock x:Name="StatusLine" MaxWidth="420" Margin="0,8,0,20" HorizontalAlignment="Left" FontSize="17" TextWrapping="Wrap" Text="{Binding Line, Mode=OneWay}" AutomationProperties.LiveSetting="Polite" />
+          <StackPanel Orientation="Horizontal">
+            <Button x:Name="MainButton" Style="{StaticResource Primary}" Content="{Binding Action, Mode=OneWay}" Command="{Binding Main}" />
+            <Button x:Name="PlayAnywayButton" Style="{StaticResource Secondary}" Content="Jouer quand même" Command="{Binding PlayAnyway}" Visibility="{Binding CanPlayAnyway, Converter={StaticResource Show}}" />
+            <Button x:Name="ChooseZipButton" Style="{StaticResource Secondary}" Content="Choisir un zip" Command="{Binding ChooseZip}" Visibility="{Binding IsWaiting, Converter={StaticResource Show}}" />
+            <Button x:Name="CancelButton" Style="{StaticResource Secondary}" Content="Annuler" Command="{Binding CancelInstall}" Visibility="{Binding CanCancel, Converter={StaticResource Show}}" />
+          </StackPanel>
+        </StackPanel>
+      </Grid>
+
+      <Grid x:Name="Details" Margin="40,28" SizeChanged="OnPageSizeChanged">
+        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+        <StackPanel Orientation="Horizontal" Margin="0,-12,0,20">
+          <RadioButton x:Name="SessionTab" GroupName="Tabs" Style="{StaticResource Tab}" Content="Session" IsChecked="{Binding ShowSession}" />
+          <RadioButton x:Name="ModsTab" GroupName="Tabs" Style="{StaticResource Tab}" Content="Mods" IsChecked="{Binding ShowMods}" />
+        </StackPanel>
+
+        <Grid Grid.Row="1" Visibility="{Binding ShowMods, Converter={StaticResource Show}}">
+         <Grid DataContext="{Binding Mods}">
+          <TextBlock TextWrapping="Wrap" MaxWidth="620" HorizontalAlignment="Left" Text="{Binding UnsupportedText, Mode=OneWay}" Visibility="{Binding IsUnsupported, Converter={StaticResource Show}}" />
+          <StackPanel Visibility="{Binding IsSupported, Converter={StaticResource Show}}">
+            <Border Background="{StaticResource Raised}" CornerRadius="8" Padding="16,8" Margin="0,0,0,20" Visibility="{Binding HasMessage, Converter={StaticResource Show}}">
+              <DockPanel MinHeight="32">
+                <Button x:Name="CancelModsButton" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Content="Arrêter" Command="{Binding Cancel}" Visibility="{Binding IsWaiting, Converter={StaticResource Show}}" />
+                <TextBlock x:Name="ModsMessage" VerticalAlignment="Center" TextWrapping="Wrap" Text="{Binding Message, Mode=OneWay}" AutomationProperties.LiveSetting="Polite" />
+              </DockPanel>
+            </Border>
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition Width="3*" /><ColumnDefinition Width="48" /><ColumnDefinition Width="2*" /></Grid.ColumnDefinitions>
+              <StackPanel>
+                <DockPanel Height="44" Margin="0,-9,0,7">
+                  <Button x:Name="DeletePackButton" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Content="Supprimer le modpack" Command="{Binding DeletePack}" Visibility="{Binding HasPack, Converter={StaticResource Show}}" />
+                  <TextBlock Style="{StaticResource H2}" Margin="0" VerticalAlignment="Center" Text="Modpack utilisé" />
+                </DockPanel>
+                <WrapPanel Margin="0,0,0,8">
+                  <ListBox x:Name="PackList" AutomationProperties.Name="Modpacks" Style="{StaticResource Plain}" ItemContainerStyle="{StaticResource GroupItem}"
+                           IsEnabled="{Binding IsIdle, Mode=OneWay}" ItemsSource="{Binding Packs, Mode=OneWay}" SelectedItem="{Binding Selected}">
+                    <ListBox.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ListBox.ItemsPanel>
+                    <ListBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Label, Mode=OneWay}" MaxWidth="220" TextTrimming="CharacterEllipsis" /></DataTemplate></ListBox.ItemTemplate>
+                  </ListBox>
+                  <Button x:Name="NewPackButton" Margin="0,0,0,8" VerticalAlignment="Top" Background="Transparent" BorderBrush="{StaticResource Line}" BorderThickness="1" FontWeight="Normal" Content="Nouveau modpack" Command="{Binding NewPack}" />
+                </WrapPanel>
+                <TextBlock Style="{StaticResource Small}" Text="Seamless Co-op se lance seul. Crée un modpack pour y ajouter des mods, ou colle le code d'un ami." Visibility="{Binding HasNoPack, Converter={StaticResource Show}}" />
+                <StackPanel Visibility="{Binding HasPack, Converter={StaticResource Show}}">
+                  <TextBlock Style="{StaticResource Small}" Margin="0,0,0,6" Text="Nom du modpack" />
+                  <TextBox x:Name="PackName" AutomationProperties.Name="Nom du modpack" MaxLength="40" Margin="0,0,0,12" Text="{Binding Selected.Name, UpdateSourceTrigger=PropertyChanged}" />
+                  <TextBlock Style="{StaticResource Small}" Margin="0,0,0,12" Text="Aucun mod pour l'instant. Télécharge un mod sur Nexus, puis ajoute son fichier ici." Visibility="{Binding IsEmpty, Converter={StaticResource Show}}" />
+                  <ItemsControl x:Name="ModRows" ItemsSource="{Binding Rows, Mode=OneWay}" Focusable="False">
+                    <ItemsControl.ItemTemplate><DataTemplate>
+                      <Border BorderBrush="{StaticResource Raised}" BorderThickness="0,0,0,1" Padding="0,8">
+                        <StackPanel>
+                          <DockPanel>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                              <Button Style="{StaticResource Quiet}" Content="Monter" ToolTip="Moins prioritaire" Command="{Binding Up}" Visibility="{Binding CanMoveUp, Converter={StaticResource Show}}" />
+                              <Button Style="{StaticResource Quiet}" Content="Nexus" ToolTip="Ouvrir la page du mod" Command="{Binding Open}" Visibility="{Binding HasLink, Converter={StaticResource Show}}" />
+                              <Button Style="{StaticResource Quiet}" Content="Ajouter le lien" Command="{Binding EditLink}" Visibility="{Binding HasNoLink, Converter={StaticResource Show}}" />
+                              <Button Style="{StaticResource Quiet}" Content="Retirer" Command="{Binding Remove}" />
+                            </StackPanel>
+                            <StackPanel VerticalAlignment="Center">
+                              <TextBlock FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name, Mode=OneWay}" Text="{Binding Name, Mode=OneWay}" />
+                              <TextBlock x:Name="D" Style="{StaticResource Small}" Text="{Binding Detail, Mode=OneWay}" />
+                            </StackPanel>
+                          </DockPanel>
+                          <DockPanel Margin="0,8,0,4" Visibility="{Binding IsEditingLink, Converter={StaticResource Show}}">
+                            <Button DockPanel.Dock="Right" Margin="8,0,0,0" Content="Enregistrer" />
+                            <TextBox AutomationProperties.Name="Lien Nexus du mod" ToolTip="Adresse de la page Nexus du mod" KeyDown="OnLinkKeyDown" Text="{Binding Link, UpdateSourceTrigger=LostFocus}" />
+                          </DockPanel>
+                        </StackPanel>
+                      </Border>
+                      <DataTemplate.Triggers><DataTrigger Binding="{Binding IsMissing}" Value="True"><Setter TargetName="D" Property="Foreground" Value="#F2C878" /></DataTrigger></DataTemplate.Triggers>
+                    </DataTemplate></ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <TextBlock x:Name="ConflictText" Style="{StaticResource Small}" Margin="0,12,0,0" Text="{Binding Conflict, Mode=OneWay}" Visibility="{Binding HasConflict, Converter={StaticResource Show}}" />
+                  <WrapPanel Margin="0,16,0,0">
+                    <Button x:Name="DownloadMissingButton" Margin="0,0,8,8" Background="{StaticResource Bone}" Foreground="{StaticResource Ground}" Content="{Binding MissingLabel, Mode=OneWay}" Command="{Binding DownloadMissing}" Visibility="{Binding HasMissing, Converter={StaticResource Show}}" />
+                    <Button x:Name="AddModButton" Margin="0,0,8,8" Content="Ajouter un mod" Command="{Binding AddMod}" />
+                  </WrapPanel>
+                </StackPanel>
+              </StackPanel>
+              <StackPanel Grid.Column="2">
+                <TextBlock Style="{StaticResource H2}" Text="Partager par code" />
+                <StackPanel Visibility="{Binding HasPack, Converter={StaticResource Show}}">
+                  <TextBlock Style="{StaticResource Small}" Margin="0,0,0,12" Text="Le code contient la liste des mods, pas les fichiers ni ton mot de passe." />
+                  <Button x:Name="CopyCodeButton" HorizontalAlignment="Left" Margin="0,0,0,24" Content="Copier le code" Command="{Binding CopyCode}" />
+                </StackPanel>
+                <TextBlock Style="{StaticResource Small}" Margin="0,0,0,6" Text="Code reçu d'un ami" />
+                <TextBox x:Name="CodeBox" AutomationProperties.Name="Code reçu d'un ami" AcceptsReturn="True" Text="{Binding CodeText, UpdateSourceTrigger=PropertyChanged}" />
+                <Button x:Name="ImportButton" HorizontalAlignment="Left" Margin="0,12,0,16" Content="Ajouter ce modpack" Command="{Binding Import}" />
+                <TextBlock Style="{StaticResource Small}" Text="Un mod peut contenir un programme. N'accepte que les codes de personnes en qui tu as confiance." />
+              </StackPanel>
+            </Grid>
+          </StackPanel>
+         </Grid>
+        </Grid>
+
+        <Grid Grid.Row="1" Visibility="{Binding ShowSession, Converter={StaticResource Show}}">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="3*" /><ColumnDefinition Width="48" /><ColumnDefinition Width="2*" /></Grid.ColumnDefinitions>
+
+        <StackPanel Visibility="{Binding IsAc6, Converter={StaticResource Show}}">
+          <TextBlock Style="{StaticResource H2}" Text="Jouer avec tes amis" />
+          <TextBlock Margin="0,0,0,14" TextWrapping="Wrap" Text="Ce mod n'utilise pas de mot de passe : vous vous retrouvez dans le jeu, par le menu MULTIPLAYER." />
+          <TextBlock Margin="0,0,0,10" TextWrapping="Wrap"><Bold>START SQUAD</Bold> : tu crées l'escouade et tu invites tes amis.</TextBlock>
+          <TextBlock Margin="0,0,0,14" TextWrapping="Wrap"><Bold>JOIN SQUAD</Bold> : tu rejoins l'escouade d'un ami.</TextBlock>
+          <TextBlock Style="{StaticResource Small}" Text="Ce mod est encore en version alpha. Tout le groupe doit avoir la même version." />
+        </StackPanel>
+        <StackPanel Visibility="{Binding UsesPassword, Converter={StaticResource Show}}">
+          <DockPanel Height="44" Margin="0,-9,0,7">
+            <Button x:Name="RemoveGroupButton" DockPanel.Dock="Right" Padding="8,0" Background="Transparent" Foreground="{StaticResource Muted}" FontSize="14" FontWeight="Normal" Content="Supprimer le groupe" Command="{Binding RemoveGroup}" Visibility="{Binding CanRemoveGroup, Converter={StaticResource Show}}" />
+            <TextBlock Style="{StaticResource H2}" Margin="0" VerticalAlignment="Center" Text="Mot de passe de session" />
+          </DockPanel>
+          <WrapPanel Margin="0,0,0,8">
+            <ListBox x:Name="GroupList" AutomationProperties.Name="Groupes d'amis" Style="{StaticResource Plain}" ItemContainerStyle="{StaticResource GroupItem}"
+                     ItemsSource="{Binding Groups, Mode=OneTime}" SelectedItem="{Binding Group}">
+              <ListBox.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ListBox.ItemsPanel>
+              <ListBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Label, Mode=OneWay}" MaxWidth="220" TextTrimming="CharacterEllipsis" /></DataTemplate></ListBox.ItemTemplate>
+            </ListBox>
+            <Button x:Name="AddGroupButton" Margin="0,0,0,8" VerticalAlignment="Top" Background="Transparent" BorderBrush="{StaticResource Line}" BorderThickness="1" FontWeight="Normal" Content="Nouveau groupe" Command="{Binding AddGroup}" />
+          </WrapPanel>
+          <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="2*" /><ColumnDefinition Width="12" /><ColumnDefinition Width="3*" /></Grid.ColumnDefinitions>
+            <StackPanel>
+              <TextBlock Style="{StaticResource Small}" Margin="0,0,0,6" Text="Nom du groupe" />
+              <TextBox x:Name="GroupName" AutomationProperties.Name="Nom du groupe" MaxLength="40" Text="{Binding Group.Name, UpdateSourceTrigger=PropertyChanged}" />
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+              <TextBlock Style="{StaticResource Small}" Margin="0,0,0,6" Text="Mot de passe" />
+              <Grid>
+                <PasswordBox x:Name="Hidden" AutomationProperties.Name="Mot de passe" PasswordChanged="OnHiddenChanged" />
+                <TextBox x:Name="Shown" AutomationProperties.Name="Mot de passe affiché" Text="{Binding Group.Password, UpdateSourceTrigger=PropertyChanged}" Visibility="{Binding ShowPassword, Converter={StaticResource Show}}" />
+              </Grid>
+            </StackPanel>
+          </Grid>
+          <WrapPanel Margin="0,16,0,8">
+            <Button x:Name="ShowButton" Margin="0,0,8,8" Content="{Binding ShowLabel, Mode=OneWay}" Command="{Binding ToggleShow}" />
+            <Button x:Name="GenerateButton" Margin="0,0,8,8" Content="Générer" Command="{Binding Generate}" />
+            <Button x:Name="CopyButton" Margin="0,0,8,8" Content="{Binding CopyLabel, Mode=OneWay}" Command="{Binding Copy}" />
+          </WrapPanel>
+          <TextBlock Style="{StaticResource Small}" MinHeight="40" Text="{Binding PasswordNote, Mode=OneWay}" />
+        </StackPanel>
+
+        <StackPanel Grid.Column="2">
+          <StackPanel Visibility="{Binding ShowSteps, Converter={StaticResource Show}}">
+            <TextBlock Style="{StaticResource H2}" Text="{Binding StepsTitle, Mode=OneWay}" />
+            <ItemsControl ItemsSource="{Binding Game.Steps, Mode=OneWay}" Focusable="False">
+              <ItemsControl.ItemTemplate><DataTemplate>
+                <DockPanel Margin="0,0,0,14">
+                  <TextBlock x:Name="M" DockPanel.Dock="Right" Margin="16,0,0,0" FontWeight="SemiBold" Foreground="{StaticResource Muted}" Text="{Binding Mark, Mode=OneWay}" />
+                  <TextBlock x:Name="T" TextWrapping="Wrap" Foreground="{StaticResource Muted}" Text="{Binding Text, Mode=OneWay}" />
+                </DockPanel>
+                <DataTemplate.Triggers><DataTrigger Binding="{Binding IsCurrent}" Value="True"><Setter TargetName="M" Property="Foreground" Value="{StaticResource Ink}" /><Setter TargetName="T" Property="Foreground" Value="{StaticResource Ink}" /></DataTrigger></DataTemplate.Triggers>
+              </DataTemplate></ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+          <StackPanel Visibility="{Binding ShowInfo, Converter={StaticResource Show}}">
+            <TextBlock Style="{StaticResource H2}" Text="Mod installé" />
+            <Grid Margin="0,0,0,6">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition /></Grid.ColumnDefinitions>
+              <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+              <TextBlock Margin="0,0,20,10" Foreground="{StaticResource Muted}" Text="Version" /><TextBlock Grid.Column="1" Text="{Binding VersionText, Mode=OneWay}" />
+              <TextBlock Grid.Row="1" Margin="0,0,20,10" Foreground="{StaticResource Muted}" Text="Source" /><TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding SourceText, Mode=OneWay}" />
+              <TextBlock Grid.Row="2" Margin="0,0,20,10" Foreground="{StaticResource Muted}" Text="Dossier" /><TextBlock Grid.Row="2" Grid.Column="1" TextTrimming="CharacterEllipsis" ToolTip="{Binding Game.Dir, Mode=OneWay}" Text="{Binding Game.Dir, Mode=OneWay}" />
+            </Grid>
+          </StackPanel>
+          <CheckBox x:Name="BackupBox" IsChecked="{Binding BackupSaves}" AutomationProperties.Name="Copier mes sauvegardes avant chaque installation"><TextBlock TextWrapping="Wrap" Text="Copier mes sauvegardes avant chaque installation" /></CheckBox>
+        </StackPanel>
+        </Grid>
+      </Grid>
+    </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</Window>
