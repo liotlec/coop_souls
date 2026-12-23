@@ -3,8 +3,12 @@ namespace SeamlessLauncher.Core;
 /// <summary>Attend qu'un zip du mod arrive dans Téléchargements. Le contenu fait foi, pas le nom du fichier.</summary>
 public static class DownloadWatcher
 {
+    // Windows date les fichiers avec une horloge un peu en retard sur DateTime.UtcNow.
+    private static readonly TimeSpan ClockMargin = TimeSpan.FromSeconds(2);
+
     public static async Task<string> WaitAsync(string folder, GameDef game, DateTime sinceUtc, TimeSpan every, CancellationToken ct)
     {
+        sinceUtc -= ClockMargin;
         while (true)
         {
             ct.ThrowIfCancellationRequested();
@@ -20,6 +24,7 @@ public static class DownloadWatcher
     public static async Task<(ModRef Mod, string File)> WaitModAsync(string folder, IReadOnlyList<ModRef> wanted, DateTime sinceUtc,
         TimeSpan every, Action<ModRef, string> other, CancellationToken ct)
     {
+        sinceUtc -= ClockMargin;
         var seen = new HashSet<(string, long, DateTime)>();
         while (true)
         {

@@ -165,6 +165,21 @@ public sealed class ModpackTests : IDisposable
         Assert.Single(Mods.Packs);
     }
 
+    [Fact] public async Task Un_fichier_date_juste_avant_l_attente_est_vu_mais_pas_un_ancien()
+    {
+        var file = _box.Mod("a.zip", "parts/a.dcx");
+        var target = Path.Combine(_box.Paths.Downloads, "autre-nom.zip");
+        File.Copy(file, target);
+        var date = File.GetCreationTimeUtc(target);
+        var wanted = new[] { Ref(file) };
+        Task<(ModRef, string)> Wait(double seconds, CancellationToken ct) => DownloadWatcher.WaitModAsync(
+            _box.Paths.Downloads, wanted, date.AddSeconds(seconds), TimeSpan.FromMilliseconds(20), (_, _) => { }, ct);
+
+        Assert.Equal(target, (await Wait(0.05, default).WaitAsync(TimeSpan.FromSeconds(10))).Item2);
+        using var stop = new CancellationTokenSource(300);
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => Wait(60, stop.Token));
+    }
+
     [Fact] public async Task Le_telechargement_peut_etre_arrete()
     {
         Mods.CodeText = PackCode.Encode(Er, new Modpack { Name = "x", Mods = [new(new string('a', 32), "Un", "un.zip", 5, "")] });
